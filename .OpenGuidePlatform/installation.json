@@ -1,54 +1,54 @@
 {
   "schemaVersion": 1,
   "kind": "preview-installation",
-  "releaseTag": "v2.2.0-Preview.1",
+  "releaseTag": "v2.2.0",
   "sourcePath": "site",
   "release": {
     "schemaVersion": 2,
     "product": "OpenGuidePlatform",
-    "version": "2.2.0-Preview.1",
+    "version": "2.2.0",
     "sourceCommit": "e3a623c0926095eb14968075b43f364103c61cc6",
-    "channel": "preview",
+    "channel": "stable",
     "packages": {
       "GuideSite": {
         "archive": "OpenGuidePlatform-GuideSite.zip",
-        "version": "2.2.0-Preview.1",
-        "sha256": "08f588abe16d226c7d335a849d028ac3545ef33f4340bfa89d25aefe3ca21bb3",
+        "version": "2.2.0",
+        "sha256": "c457b7de808c97b6d5bebc0f9d2de196d131a1b96cffb38aa9c4a31a8731685e",
         "components": {
-          "OpenGuidePlatform.Agents.Integration": "2.2.0-Preview.1",
-          "OpenGuidePlatform.Hugo.Guides": "2.2.0-Preview.1",
-          "OpenGuidePlatform.PowerShell.AgentControls": "2.2.0-Preview.1",
-          "OpenGuidePlatform.PowerShell.Contributor": "2.2.0-Preview.1",
-          "OpenGuidePlatform.PowerShell.Core": "2.2.0-Preview.1",
-          "OpenGuidePlatform.PowerShell.GuideSiteAdoption": "2.2.0-Preview.1",
-          "OpenGuidePlatform.PowerShell.GuideSiteBuild": "2.2.0-Preview.1"
+          "OpenGuidePlatform.Agents.Integration": "2.2.0",
+          "OpenGuidePlatform.Hugo.Guides": "2.2.0",
+          "OpenGuidePlatform.PowerShell.AgentControls": "2.2.0",
+          "OpenGuidePlatform.PowerShell.Contributor": "2.2.0",
+          "OpenGuidePlatform.PowerShell.Core": "2.2.0",
+          "OpenGuidePlatform.PowerShell.GuideSiteAdoption": "2.2.0",
+          "OpenGuidePlatform.PowerShell.GuideSiteBuild": "2.2.0"
         }
       },
       "PlatformBuild": {
         "archive": "OpenGuidePlatform-PlatformBuild.zip",
-        "version": "2.2.0-Preview.1",
-        "sha256": "c38468b48dbc84059f7688534b1d6466aa45a0fbbf932e871fa2d6d9fb8bab19",
+        "version": "2.2.0",
+        "sha256": "81711e0dffb53bac0685a466f8a23c52b19b91e371f1182c93529779786e49a9",
         "components": {
-          "OpenGuidePlatform.PowerShell.PlatformBuild": "2.2.0-Preview.1"
+          "OpenGuidePlatform.PowerShell.PlatformBuild": "2.2.0"
         },
         "dependencies": {
           "GuideSite": {
-            "version": "2.2.0-Preview.1",
-            "sha256": "08f588abe16d226c7d335a849d028ac3545ef33f4340bfa89d25aefe3ca21bb3"
+            "version": "2.2.0",
+            "sha256": "c457b7de808c97b6d5bebc0f9d2de196d131a1b96cffb38aa9c4a31a8731685e"
           }
         }
       }
     },
     "nativeHugoModule": {
       "path": "github.com/nkdAgility/OpenGuidePlatform/system/OpenGuidePlatform.Hugo.Guides/v2",
-      "version": "v2.2.0-Preview.1",
-      "tag": "system/OpenGuidePlatform.Hugo.Guides/v2.2.0-Preview.1",
+      "version": "v2.2.0",
+      "tag": "system/OpenGuidePlatform.Hugo.Guides/v2.2.0",
       "sourceCommit": "e3a623c0926095eb14968075b43f364103c61cc6"
     },
     "workflow": {
       "repository": "nkdAgility/OpenGuidePlatform",
       "path": ".github/workflows/guide-site-build.yaml",
-      "version": "v2.2.0-Preview.1",
+      "version": "v2.2.0",
       "sourceCommit": "e3a623c0926095eb14968075b43f364103c61cc6"
     },
     "requirements": {
@@ -61,13 +61,13 @@
   "hugoResolution": "native-module",
   "nativeHugoModule": {
     "path": "github.com/nkdAgility/OpenGuidePlatform/system/OpenGuidePlatform.Hugo.Guides/v2",
-    "version": "v2.2.0-Preview.1",
-    "tag": "system/OpenGuidePlatform.Hugo.Guides/v2.2.0-Preview.1",
+    "version": "v2.2.0",
+    "tag": "system/OpenGuidePlatform.Hugo.Guides/v2.2.0",
     "sourceCommit": "e3a623c0926095eb14968075b43f364103c61cc6"
   },
   "nativeChecksums": {
-    "sum": "h1:GddFMCa2pbaqdyFbrlNLxbOmLwqPGIM2F+3mQx/nSk0=",
-    "goModSum": "h1:gv5EPbD3N//dbWbx/K0V/WzauixQjTxWBzwdUZ3EZy0="
+    "goModSum": "h1:gv5EPbD3N//dbWbx/K0V/WzauixQjTxWBzwdUZ3EZy0=",
+    "sum": "h1:ID7cHEilCCTK9A45vm7s+DavDDtibhcRbnh/y019AUs="
   },
   "adoptionBlockers": [
     "Coordinated agent controls and independent enforcement"
@@ -98,5 +98,5 @@
       "nkdAgility/OpenGuidePlatform/.github/workflows/guide-site-build.yaml"
     ]
   },
-  "workflowReference": "v2.2.0-Preview.1"
+  "workflowReference": "v2.2.0"
 }
