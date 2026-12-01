@@ -4,7 +4,7 @@
 
 ## Build and validate with OpenGuidePlatform
 
-Use the [shared OGP contributor guide](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.0-Preview.1/system/OpenGuidePlatform.Agents.Integration/contributor-guide/README.md) for plain-English explanations, diagrams, setup and supported commands. This site selects OGP `v2.2.0-Preview.1`. The package selection and delivery destinations live in [.OpenGuidePlatform/settings.yaml](.OpenGuidePlatform/settings.yaml). See [adoption evidence](docs/ogp-adoption.md) for actual validation status.
+Use the [shared OGP contributor guide](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.2/system/OpenGuidePlatform.Agents.Integration/contributor-guide/README.md) for plain-English explanations, diagrams, setup and supported commands. This site selects OGP `v2.2.2`. The package selection and delivery destinations live in [.OpenGuidePlatform/settings.yaml](.OpenGuidePlatform/settings.yaml). See [adoption evidence](docs/ogp-adoption.md) for actual validation status.
 
 Local policy lives in [contributing](docs/contributing.md), [translations](docs/translations.md) and [site instructions](site/AGENTS.md). Production approval is separate from local or preview validation.
 
@@ -146,13 +146,13 @@ See [LICENSE](./LICENSE) for complete terms.
 
 | Task | Shared instructions | ScrumExpansion decisions |
 |---|---|---|
-| Review wording without developer tools | [Reviewer handoff](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.0-Preview.1/system/OpenGuidePlatform.Agents.Integration/contributor-guide/review-wording.md) | Guide owner and translation guardian review |
-| First translation | [Walkthrough with diagrams](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.0-Preview.1/system/OpenGuidePlatform.Agents.Integration/contributor-guide/first-translation.md) | [Translation policy](docs/translations.md) |
-| Inspect readiness | [Status and discovery](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.0-Preview.1/system/OpenGuidePlatform.Agents.Integration/contributor-guide/status.md) | Core and independently versioned extensions |
-| Add a language or translate selected bodies | [Translation tasks](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.0-Preview.1/system/OpenGuidePlatform.Agents.Integration/contributor-guide/translation.md) | Keep production exclusions and approved scope |
-| Add/edit a guide or edition | [Content operations](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.0-Preview.1/system/OpenGuidePlatform.Agents.Integration/contributor-guide/content.md) | Formal academic style, citations and owner approval |
-| Credits and PDFs | [Credits and PDF procedure](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.0-Preview.1/system/OpenGuidePlatform.Agents.Integration/contributor-guide/credits-pdfs.md) | Existing attribution and supplied PDFs need separate owner review |
-| Validate and submit | [Validation and handoffs](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.0-Preview.1/system/OpenGuidePlatform.Agents.Integration/contributor-guide/validation.md) | Site caller, review environments and publication approval |
+| Review wording without developer tools | [Reviewer handoff](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.2/system/OpenGuidePlatform.Agents.Integration/contributor-guide/review-wording.md) | Guide owner and translation guardian review |
+| First translation | [Walkthrough with diagrams](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.2/system/OpenGuidePlatform.Agents.Integration/contributor-guide/first-translation.md) | [Translation policy](docs/translations.md) |
+| Inspect readiness | [Status and discovery](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.2/system/OpenGuidePlatform.Agents.Integration/contributor-guide/status.md) | Core and independently versioned extensions |
+| Add a language or translate selected bodies | [Translation tasks](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.2/system/OpenGuidePlatform.Agents.Integration/contributor-guide/translation.md) | Keep production exclusions and approved scope |
+| Add/edit a guide or edition | [Content operations](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.2/system/OpenGuidePlatform.Agents.Integration/contributor-guide/content.md) | Formal academic style, citations and owner approval |
+| Credits and PDFs | [Credits and PDF procedure](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.2/system/OpenGuidePlatform.Agents.Integration/contributor-guide/credits-pdfs.md) | Existing attribution and supplied PDFs need separate owner review |
+| Validate and submit | [Validation and handoffs](https://github.com/nkdAgility/OpenGuidePlatform/blob/v2.2.2/system/OpenGuidePlatform.Agents.Integration/contributor-guide/validation.md) | Site caller, review environments and publication approval |
 
 ### Translation Guidelines
 
@@ -202,3 +202,5 @@ Deploy to production at [scrumexpansion.org](https://scrumexpansion.org).
 5. **[Review contribution guidelines](./docs/contributing.md)**
 
 **Together, we're advancing Scrum practice for modern product development challenges.**
+
+CI pins the repository variable `HUGO_BUILD_VERSION` to `0.164.0`, matching the validated OGP toolchain. Do not use `latest`: newer Hugo releases remove APIs still used by shared and bespoke layouts. After changing a tool version, rerun the complete pipeline so Prepare and Build use matching tool identities.
