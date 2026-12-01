@@ -11,10 +11,6 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      cleanup_merged_pr358:
-        description: Retire only the verified obsolete canary358 environment of merged PR358
-        type: boolean
-        default: false
       target:
         description: Build target (manual deployment is available for preview only)
         type: choice
@@ -27,25 +23,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  retire-merged-pr358:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.cleanup_merged_pr358 }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - name: Close verified obsolete environment from merged PR358
-        uses: Azure/static-web-apps-deploy@v1-self-hosted
-        with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_AGREEABLE_ISLAND_0C966E810 }}
-          repo_token: ${{ github.token }}
-          action: close
-          deployment_environment: canary358
-          app_location: ''
-          skip_app_build: true
-          skip_api_build: true
   guide-site:
-    if: ${{ !inputs.cleanup_merged_pr358 }}
     permissions:
       contents: read
       actions: read

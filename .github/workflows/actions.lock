@@ -12,8 +12,6 @@ workflows:
         - 'actions/checkout@v4'
         - 'cmbrose/github-docs-to-wiki@v0.20'
         - 'tj-actions/changed-files@v44'
-    '.github/workflows/main.yaml':
-        - 'azure/static-web-apps-deploy@v1-self-hosted'
     '.github/workflows/pdf-language-tests.yaml':
         - 'actions/checkout@v4'
     '.github/workflows/stale-issues.yml':
@@ -32,11 +30,6 @@ dependencies:
     'azure/static-web-apps-deploy@v1':
         ref: 'v1'
         commit: 'sha1-1a947af9992250f3bc2e68ad0754c0b0c11566c9'
-        owner_id: 6844498
-        repo_id: 256014197
-    'azure/static-web-apps-deploy@v1-self-hosted':
-        ref: 'v1-self-hosted'
-        commit: 'sha1-bb3e0823fddcb8c7802f28562d613974885851d9'
         owner_id: 6844498
         repo_id: 256014197
     'cmbrose/github-docs-to-wiki@v0.20':
