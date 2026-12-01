@@ -1,18 +1,18 @@
 delivery:
   local:
-    environment: local
     url: http://localhost:1313/
-  production:
-    environment: production
-    url: https://scrumexpansion.org/
+    environment: local
   canary:
-    environment: canary-{pr}
     url: https://agreeable-island-0c966e810-canary{pr}.centralus.6.azurestaticapps.net/
+    environment: canary-{pr}
+  production:
+    url: https://scrumexpansion.org/
+    environment: production
   preview:
-    environment: preview
     url: https://agreeable-island-0c966e810-preview.centralus.6.azurestaticapps.net/
+    environment: preview
 platform:
-  version: v2.2.2
   ring: production
+  version: v2.2.3
 site:
   source: site
