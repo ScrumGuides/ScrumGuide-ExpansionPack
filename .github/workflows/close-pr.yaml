@@ -14,6 +14,6 @@ jobs:
   close:
     uses: nkdAgility/OpenGuidePlatform/.github/workflows/guide-site-close-pr.yaml@v2.2.3
     with:
-      deployment-environment: canary-${{ github.event.pull_request.number }}
+      deployment-environment: canary${{ github.event.pull_request.number }}
     secrets:
       static-web-app-token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_AGREEABLE_ISLAND_0C966E810 }}
