@@ -1,8 +1,8 @@
 # OpenGuidePlatform adoption
 
-## Current installation: stable OGP v2.2.2
+## Current installation: stable OGP v2.2.3
 
-The coordinated updater selects published stable OGP `v2.2.2`, source `e9c41e08a8536f7374877e89c58a799ddaf8855f`, with platform ring `production`. Its full Linux release pipeline passed before adoption. Site delivery environments remain independent of the platform ring. Preview OGP requires explicit, exact, expiring operator approval for temporary testing; production rejects previews. See the task PR for consumer build and hosted verification evidence.
+The coordinated updater selects published stable OGP `v2.2.3`, source `a2eea8ffbc7a8d7d1f2ca9f2c6677838b801d9a2`, with platform ring `production`. Its full Linux release pipeline passed before adoption. Site delivery environments remain independent of the platform ring. Preview OGP requires explicit, exact, expiring operator approval for temporary testing; production rejects previews. See the task PR for consumer build and hosted verification evidence.
 
 ## Historical attribution adoption: OGP v2.2.0-Preview.1
 
