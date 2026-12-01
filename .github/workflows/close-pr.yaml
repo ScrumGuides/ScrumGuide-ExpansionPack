@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   close:
-    uses: nkdAgility/OpenGuidePlatform/.github/workflows/guide-site-close-pr.yaml@v2.2.1
+    uses: nkdAgility/OpenGuidePlatform/.github/workflows/guide-site-close-pr.yaml@v2.2.2
     with:
       deployment-environment: canary-${{ github.event.pull_request.number }}
     secrets:

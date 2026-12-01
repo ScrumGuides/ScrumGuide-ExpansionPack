@@ -1,55 +1,55 @@
 {
   "schemaVersion": 1,
   "kind": "preview-installation",
-  "releaseTag": "v2.2.1",
+  "releaseTag": "v2.2.2",
   "sourcePath": "site",
   "release": {
     "schemaVersion": 2,
     "product": "OpenGuidePlatform",
-    "version": "2.2.1",
-    "sourceCommit": "da0ea54968adf8ac8829337fb39391c3446a56bf",
+    "version": "2.2.2",
+    "sourceCommit": "e9c41e08a8536f7374877e89c58a799ddaf8855f",
     "channel": "stable",
     "packages": {
       "GuideSite": {
         "archive": "OpenGuidePlatform-GuideSite.zip",
-        "version": "2.2.1",
-        "sha256": "b2a07302541f3c4fb6e58de05470d4c76eb0e160acd48636d96aea8a8e86b0b0",
+        "version": "2.2.2",
+        "sha256": "be9f7a0cbfc5c027b1deebf0f2cd08dae1ae4c967ebc808f7795bcffd24f0911",
         "components": {
-          "OpenGuidePlatform.Agents.Integration": "2.2.1",
-          "OpenGuidePlatform.Hugo.Guides": "2.2.1",
-          "OpenGuidePlatform.PowerShell.AgentControls": "2.2.1",
-          "OpenGuidePlatform.PowerShell.Contributor": "2.2.1",
-          "OpenGuidePlatform.PowerShell.Core": "2.2.1",
-          "OpenGuidePlatform.PowerShell.GuideSiteAdoption": "2.2.1",
-          "OpenGuidePlatform.PowerShell.GuideSiteBuild": "2.2.1"
+          "OpenGuidePlatform.Agents.Integration": "2.2.2",
+          "OpenGuidePlatform.Hugo.Guides": "2.2.2",
+          "OpenGuidePlatform.PowerShell.AgentControls": "2.2.2",
+          "OpenGuidePlatform.PowerShell.Contributor": "2.2.2",
+          "OpenGuidePlatform.PowerShell.Core": "2.2.2",
+          "OpenGuidePlatform.PowerShell.GuideSiteAdoption": "2.2.2",
+          "OpenGuidePlatform.PowerShell.GuideSiteBuild": "2.2.2"
         }
       },
       "PlatformBuild": {
         "archive": "OpenGuidePlatform-PlatformBuild.zip",
-        "version": "2.2.1",
-        "sha256": "3357ede82f445a340f363b7679c6493a319752924568a28757f036370ab0eac3",
+        "version": "2.2.2",
+        "sha256": "0be10ef4d0ec0c29944232b08028e871d0b9b1a359bc5fe55842b0155a86f003",
         "components": {
-          "OpenGuidePlatform.PowerShell.PlatformBuild": "2.2.1"
+          "OpenGuidePlatform.PowerShell.PlatformBuild": "2.2.2"
         },
         "dependencies": {
           "GuideSite": {
-            "version": "2.2.1",
-            "sha256": "b2a07302541f3c4fb6e58de05470d4c76eb0e160acd48636d96aea8a8e86b0b0"
+            "version": "2.2.2",
+            "sha256": "be9f7a0cbfc5c027b1deebf0f2cd08dae1ae4c967ebc808f7795bcffd24f0911"
           }
         }
       }
     },
     "nativeHugoModule": {
       "path": "github.com/nkdAgility/OpenGuidePlatform/system/OpenGuidePlatform.Hugo.Guides/v2",
-      "version": "v2.2.1",
-      "tag": "system/OpenGuidePlatform.Hugo.Guides/v2.2.1",
-      "sourceCommit": "da0ea54968adf8ac8829337fb39391c3446a56bf"
+      "version": "v2.2.2",
+      "tag": "system/OpenGuidePlatform.Hugo.Guides/v2.2.2",
+      "sourceCommit": "e9c41e08a8536f7374877e89c58a799ddaf8855f"
     },
     "workflow": {
       "repository": "nkdAgility/OpenGuidePlatform",
       "path": ".github/workflows/guide-site-build.yaml",
-      "version": "v2.2.1",
-      "sourceCommit": "da0ea54968adf8ac8829337fb39391c3446a56bf"
+      "version": "v2.2.2",
+      "sourceCommit": "e9c41e08a8536f7374877e89c58a799ddaf8855f"
     },
     "requirements": {
       "powerShell": ">=7.4",
@@ -61,23 +61,23 @@
   "hugoResolution": "native-module",
   "nativeHugoModule": {
     "path": "github.com/nkdAgility/OpenGuidePlatform/system/OpenGuidePlatform.Hugo.Guides/v2",
-    "version": "v2.2.1",
-    "tag": "system/OpenGuidePlatform.Hugo.Guides/v2.2.1",
-    "sourceCommit": "da0ea54968adf8ac8829337fb39391c3446a56bf"
+    "version": "v2.2.2",
+    "tag": "system/OpenGuidePlatform.Hugo.Guides/v2.2.2",
+    "sourceCommit": "e9c41e08a8536f7374877e89c58a799ddaf8855f"
   },
   "nativeChecksums": {
-    "goModSum": "h1:gv5EPbD3N//dbWbx/K0V/WzauixQjTxWBzwdUZ3EZy0=",
-    "sum": "h1:kHnmEBwute5RJS6j61snT37zEXT1OTdIDee8WfK/gXI="
+    "sum": "h1:c5kLYsa/XkHEhCrX9FxCn0M6u4GcsbhZ20Sjpx9l648=",
+    "goModSum": "h1:gv5EPbD3N//dbWbx/K0V/WzauixQjTxWBzwdUZ3EZy0="
   },
   "adoptionBlockers": [
     "Coordinated agent controls and independent enforcement"
   ],
   "managedFiles": {
     "build.ps1": "7bf3396250d5d167360c43fd6d030833ecaa1811c30d2ee86dac260f667fb0cf",
-    ".OpenGuidePlatform/Resolve-OpenGuidePlatform.ps1": "2be0adf5598908448ee855c0b113d661b543e09ad74f8aabf02de146e7fb455b",
+    ".OpenGuidePlatform/Resolve-OpenGuidePlatform.ps1": "3a296fdbb9b47c89622b1fd0b2124f269f03e9ac458992577f11786b8b4ee718",
     ".agents/skills/LICENSE.KanbanGuides": "bd8fd81ffc02d65bd6c31c30109aa6b4f3032b7da16e00fd1cb2769db987bde9",
     ".agents/skills/provenance.json": "bf86c144ca7cdeb2e19e4780d6237fb882bbe8acd31ff8af637d81c564d97117",
-    ".agents/skills/USAGE.md": "40058f7bc9ee4067302c7a5e25738e893387f06eebd4de865075d66c98dc01bd",
+    ".agents/skills/USAGE.md": "09bc9fa5b26df1bfd1110f902b72153a94b1733fca1742c802bbc2bac5593a0b",
     ".agents/skills/guide.contributions/SKILL.md": "e7d8a18037348d4d667d38c14abab68e5b8829fe728c535ef1e6623ea16f5494",
     ".agents/skills/guide.genpdfs/SKILL.md": "e84b8b5ac8a8eb74fbe7a78d736362c02173273530003156a8146c810d97da5b",
     ".agents/skills/guide.gravatar/SKILL.md": "d82d550fa3ba19d9fd1716494e570850e32936ff169c202c827db47b2b0d219a",
@@ -98,5 +98,5 @@
       "nkdAgility/OpenGuidePlatform/.github/workflows/guide-site-build.yaml"
     ]
   },
-  "workflowReference": "v2.2.1"
+  "workflowReference": "v2.2.2"
 }

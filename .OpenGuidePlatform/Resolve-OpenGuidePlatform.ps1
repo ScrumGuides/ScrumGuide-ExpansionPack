@@ -117,8 +117,8 @@ if($ReadUpdateSelection){
 }
 if($CheckPreviewConsent){
     $manifest=Get-Content (Join-Path $PlatformPath 'release-manifest.json') -Raw|ConvertFrom-Json
-    $null=& (Join-Path $PlatformPath 'system/OpenGuidePlatform.PowerShell.GuideSiteAdoption/Confirm-PlatformPackage.ps1') -PackageRoot $PlatformPath -Manifest $manifest
     Assert-PreviewPlatformConsent $manifest
+    $null=& (Join-Path $PlatformPath 'system/OpenGuidePlatform.PowerShell.GuideSiteAdoption/Confirm-PlatformPackage.ps1') -PackageRoot $PlatformPath -Manifest $manifest
     return
 }
 function Expand-VerifiedPlatformArchive([string]$Path,[string]$Destination) {
@@ -353,6 +353,7 @@ switch($selection){
             $manifestPath=Join-Path (Split-Path $selected -Parent) 'release-manifest.json'
             $manifest=Get-Content -LiteralPath $manifestPath -Raw|ConvertFrom-Json
             if($manifest.schemaVersion -ne 2 -or $manifest.packages.GuideSite.version -cne $manifest.version -or $manifest.packages.GuideSite.archive -cne [IO.Path]::GetFileName($selected) -or (Get-FileHash $selected).Hash -ine $manifest.packages.GuideSite.sha256){throw 'Explicit package identity or digest mismatch.'}
+            Assert-PreviewPlatformConsent $manifest
             $destination=Join-Path $WorkspaceRoot ('.processing/platform-path/'+[guid]::NewGuid().ToString('N'))
             Expand-VerifiedPlatformArchive $selected $destination
             $metadata=Get-Content "$destination/platform.json" -Raw|ConvertFrom-Json
@@ -371,6 +372,9 @@ switch($selection){
             $selected=Restore-GuideSiteRelease @arguments
         }
     }
+}
+if(Test-Path "$selected/release-manifest.json"){
+    Assert-PreviewPlatformConsent (Get-Content "$selected/release-manifest.json" -Raw|ConvertFrom-Json)
 }
 if($Product -eq 'Platform' -and (Test-Path "$selected/release-manifest.json") -and -not (Test-Path "$selected/platform-build.json")){
     $manifest=Get-Content "$selected/release-manifest.json" -Raw|ConvertFrom-Json
@@ -400,8 +404,8 @@ if($Product -eq 'Platform' -and -not (Test-Path "$selected/system/OpenGuidePlatf
 if(-not (Test-Path -LiteralPath "$selected/system/OpenGuidePlatform.PowerShell.GuideSiteBuild/OpenGuidePlatform.PowerShell.GuideSiteBuild.psm1" -PathType Leaf)){throw 'Selected platform does not contain the guide-site Build module.'}
 if(Test-Path -LiteralPath "$selected/release-manifest.json"){
     $manifest=Get-Content "$selected/release-manifest.json" -Raw|ConvertFrom-Json
-    $null=& "$selected/system/OpenGuidePlatform.PowerShell.GuideSiteAdoption/Confirm-PlatformPackage.ps1" -PackageRoot $selected -Manifest $manifest
     Assert-PreviewPlatformConsent $manifest
+    $null=& "$selected/system/OpenGuidePlatform.PowerShell.GuideSiteAdoption/Confirm-PlatformPackage.ps1" -PackageRoot $selected -Manifest $manifest
 }elseif(Test-Path -LiteralPath "$selected/platform.json"){
     $identity=Get-Content "$selected/platform.json" -Raw|ConvertFrom-Json
     if($identity.version -ne '0.0.0-local' -and ([string]$identity.version).Contains('-')){throw 'Preview platform metadata requires a coordinated release manifest and explicit operator approval.'}
