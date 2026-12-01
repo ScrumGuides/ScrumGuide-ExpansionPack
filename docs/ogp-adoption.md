@@ -1,6 +1,10 @@
 # OpenGuidePlatform adoption
 
-## Current: OGP v2.2.0-Preview.1
+## Current installation: stable OGP v2.2.2
+
+The coordinated updater selects published stable OGP `v2.2.2`, source `e9c41e08a8536f7374877e89c58a799ddaf8855f`, with platform ring `production`. Its full Linux release pipeline passed before adoption. Site delivery environments remain independent of the platform ring. Preview OGP requires explicit, exact, expiring operator approval for temporary testing; production rejects previews. See the task PR for consumer build and hosted verification evidence.
+
+## Historical attribution adoption: OGP v2.2.0-Preview.1
 
 The coordinated Update workflow selects `v2.2.0-Preview.1`, OGP source `e3a623c0926095eb14968075b43f364103c61cc6`, with platform ring `preview`. The installation, native Hugo dependency and existing shared workflow callers select that version. Site delivery configuration and deployment permission are unchanged.
 
@@ -113,7 +117,7 @@ foreach ($target in @('canary', 'preview', 'production')) {
 ```
 
 
-## Current acceptance blockers
+## Historical acceptance blockers
 
 1. **Existing Polish alias rejected by OGP schema.** Prepare discovers
    `pl/pl/downloads/index.html` and `pl/pl/download/index.html` from the existing
@@ -154,7 +158,7 @@ The workflow lockfile was generated with `gh actions-lock --no-narrow` and
 covers tool-supported action dependencies; it does not lock the reusable OGP
 workflow reference. The main caller retains automatic GitVersion-based target
 selection, with an explicit manual override, and `deploy: false`.
-## Remaining work
+## Historical remaining work
 
 - [x] Preserve current-main baseline and create the agreed adoption branch.
 - [x] Install the released coordinated platform and migrate the main caller.
