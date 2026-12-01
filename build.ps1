@@ -12,9 +12,11 @@ param(
 $ErrorActionPreference='Stop'
 $lock=Get-Content "$PSScriptRoot/.OpenGuidePlatform/installation.json" -Raw|ConvertFrom-Json
 if($Stage -eq 'Update'){
-    $platform=& "$PSScriptRoot/.OpenGuidePlatform/Resolve-OpenGuidePlatform.ps1" -WorkspaceRoot $PSScriptRoot -UseInstalled
+    # Resolve the replacement first: leaving an unapproved preview must not execute it.
+    $selection=& "$PSScriptRoot/.OpenGuidePlatform/Resolve-OpenGuidePlatform.ps1" -WorkspaceRoot $PSScriptRoot -ReadUpdateSelection -PlatformSource $PlatformSource -PlatformPath $PlatformPath -PlatformRelease $PlatformRelease -UpdateRing $Ring
+    $platform=& "$PSScriptRoot/.OpenGuidePlatform/Resolve-OpenGuidePlatform.ps1" -WorkspaceRoot $PSScriptRoot -PlatformSource $selection.Source -PlatformPath $selection.Path -PlatformRelease $selection.Release
     Import-Module "$platform/system/OpenGuidePlatform.PowerShell.GuideSiteAdoption/OpenGuidePlatform.PowerShell.GuideSiteAdoption.psm1" -Force
-    Update-GuideSitePlatform -WorkspaceRoot $PSScriptRoot -PlatformSource $PlatformSource -PlatformPath $PlatformPath -PlatformRelease $PlatformRelease -Ring $Ring -WhatIf:$WhatIfPreference
+    Update-GuideSitePlatform -WorkspaceRoot $PSScriptRoot -PlatformSource $selection.Source -PlatformPath $selection.Path -PlatformRelease $selection.Release -WhatIf:$WhatIfPreference
     return
 }
 if($Stage -in @('Build','Validate','Deploy','Verify') -and $PlatformSource -eq 'Auto' -and -not $PlatformPath -and -not $PlatformRelease){

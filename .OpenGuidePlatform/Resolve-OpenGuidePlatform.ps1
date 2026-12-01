@@ -6,8 +6,40 @@ param(
     [ValidateSet('Auto','Local','Preview','Production','Path')][string]$PlatformSource='Auto',
     [string]$PlatformPath,[string]$PlatformRelease,[string]$DefaultPlatformRoot,
     [ValidateSet('GuideSite','Platform')][string]$Product='GuideSite',
-    [switch]$ReadSettings,[switch]$UseInstalled,[switch]$FromWorkflow,[uri]$PackageUrl,[string]$PackageSha256,[string]$ExpectedVersion,[string]$ExpectedCommit,[string]$OutputPath
+    [switch]$ReadSettings,[switch]$ReadUpdateSelection,[ValidateSet('','preview','production')][string]$UpdateRing,[switch]$UseInstalled,[switch]$CheckPreviewConsent,[switch]$FromWorkflow,[uri]$PackageUrl,[string]$PackageSha256,[string]$ExpectedVersion,[string]$ExpectedCommit,[string]$OutputPath
 )
+function Assert-PreviewPlatformConsent($Manifest) {
+    $version=[string]$Manifest.version
+    if($version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?$' -or
+        $Manifest.sourceCommit -cnotmatch '^[a-f0-9]{40}$' -or $Manifest.packages.GuideSite.sha256 -cnotmatch '^[a-f0-9]{64}$'){
+        throw 'Preview consent requires a valid coordinated platform identity.'
+    }
+    $expectedChannel=if($version.Contains('-')){'preview'}else{'stable'}
+    if($Manifest.channel -cne $expectedChannel){throw 'Platform release channel disagrees with its version.'}
+    if($version -eq '0.0.0-local' -or -not $version.Contains('-')){return}
+    $path=Join-Path $WorkspaceRoot '.OpenGuidePlatform/preview-approval.json'
+    $remediation='Preview OGP requires explicit operator approval for this exact release. Use a published stable release, or obtain a temporary-testing preview-approval.json as documented. Agents must never create approval without the operator explicitly approving that preview.'
+    $approvalJson=$env:OGP_PREVIEW_APPROVAL
+    if(-not $approvalJson){
+        if($env:GITHUB_ACTIONS -eq 'true'){throw "Hosted preview testing requires externally supplied OGP_PREVIEW_APPROVAL in every job. $remediation"}
+        if(-not (Test-Path -LiteralPath $path -PathType Leaf)){throw $remediation}
+        if((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Linked preview approval is not supported.'}
+        $approvalJson=Get-Content -LiteralPath $path -Raw
+    }
+    try {
+        $approval=$approvalJson|ConvertFrom-Json -ErrorAction Stop
+        $expiry=if($approval.expiresAt -is [DateTime]){[DateTimeOffset]$approval.expiresAt}else{[DateTimeOffset]::Parse([string]$approval.expiresAt,[Globalization.CultureInfo]::InvariantCulture)}
+        $approvedIdentity=@($approval.releases|Where-Object {
+            $_.releaseTag -ceq ('v'+$version) -and $_.sourceCommit -ceq $Manifest.sourceCommit -and
+            $_.guideSiteSha256 -ceq $Manifest.packages.GuideSite.sha256
+        })
+        if($approval.schemaVersion -ne 1 -or $approval.scope -cne 'temporary-testing' -or
+            $approvedIdentity.Count -ne 1 -or
+            [string]::IsNullOrWhiteSpace($approval.approvedBy) -or [string]::IsNullOrWhiteSpace($approval.reason) -or
+            $expiry -le [DateTimeOffset]::UtcNow){throw 'Missing, expired or mismatched preview approval.'}
+    } catch {throw "$remediation $($_.Exception.Message)"}
+    Write-Host "Operator-approved temporary preview: v$version; approved by $($approval.approvedBy); expires $($approval.expiresAt). Production remains forbidden."
+}
 function Get-PlatformSettings([string]$Root,[string]$DependencyScope='AllUsers') {
     $settingsPath=Join-Path $Root '.OpenGuidePlatform/settings.yaml'
     if(-not (Test-Path -LiteralPath $settingsPath)){return $null}
@@ -61,6 +93,34 @@ function Select-PlatformRelease([string]$Selection,[string]$Ring) {
     return $selected.Tag
 }
 if($ReadSettings){return Get-PlatformSettings $WorkspaceRoot}
+if($ReadUpdateSelection){
+    if($UpdateRing -and ($PlatformSource -ne 'Auto' -or $PlatformPath)){throw 'Select an update ring or an explicit platform source/path, not both.'}
+    $settings=Get-PlatformSettings $WorkspaceRoot
+    $source=$PlatformSource;$release=$PlatformRelease
+    if($UpdateRing){$source=if($UpdateRing -eq 'production'){'Production'}else{'Preview'}}
+    if($source -eq 'Auto' -and $PlatformPath){$source='Path'}
+    if($source -eq 'Auto' -and $release){$source=if($release.Contains('-')){'Preview'}else{'Production'}}
+    if($settings -and -not $release -and -not $PlatformPath){
+        $configured=[string]$settings.platform.version
+        if($source -eq 'Auto'){
+            # Unqualified updates preserve exact pins and families. Leaving a preview
+            # selects its stable counterpart, never an unrelated latest major.
+            $release=$configured.Split('-')[0];$source='Production'
+        }elseif($configured -match '^v[0-9]+(?:\.[0-9]+)?$'){$release=$configured}
+    }
+    if($source -eq 'Auto'){
+        $source='Production'
+        $recordPath=Join-Path $WorkspaceRoot '.OpenGuidePlatform/installation.json'
+        if(Test-Path $recordPath){$record=Get-Content $recordPath -Raw|ConvertFrom-Json;$release=([string]$record.releaseTag).Split('-')[0]}
+    }
+    return [pscustomobject]@{Source=$source;Release=$release;Path=$PlatformPath}
+}
+if($CheckPreviewConsent){
+    $manifest=Get-Content (Join-Path $PlatformPath 'release-manifest.json') -Raw|ConvertFrom-Json
+    $null=& (Join-Path $PlatformPath 'system/OpenGuidePlatform.PowerShell.GuideSiteAdoption/Confirm-PlatformPackage.ps1') -PackageRoot $PlatformPath -Manifest $manifest
+    Assert-PreviewPlatformConsent $manifest
+    return
+}
 function Expand-VerifiedPlatformArchive([string]$Path,[string]$Destination) {
     $archive=[IO.Compression.ZipFile]::OpenRead($Path)
     try {
@@ -149,11 +209,11 @@ if($PSCmdlet.ParameterSetName -eq 'Candidate'){
         Write-Host "Using resolved OGP release $ReleaseTag for this build."
     }
     if($ReleaseTag -match '^v[0-9]+(?:\.[0-9]+)?$'){$ReleaseTag=Select-PlatformRelease $ReleaseTag $PlatformRing}
-    $raw=& gh release view $ReleaseTag --repo nkdAgility/OpenGuidePlatform --json tagName,targetCommitish,isDraft 2>$null
+    $raw=& gh release view $ReleaseTag --repo nkdAgility/OpenGuidePlatform --json tagName,targetCommitish,isDraft,isPrerelease 2>$null
     if($LASTEXITCODE -ne 0){throw "Release $ReleaseTag is unavailable; no source-build fallback is permitted."}
     $release=$raw|ConvertFrom-Json
     if(-not $resolvedCommit){$resolvedCommit=$release.targetCommitish}
-    if($release.isDraft -or $release.tagName -cne $ReleaseTag -or $release.targetCommitish -cne $resolvedCommit){throw 'Release source/tag does not match the pinned platform.'}
+    if($release.isDraft -or $release.tagName -cne $ReleaseTag -or $release.targetCommitish -cne $resolvedCommit -or [bool]$release.isPrerelease -ne $ReleaseTag.Contains('-')){throw 'Release source/tag/channel does not match the pinned platform.'}
     & gh release download $ReleaseTag --repo nkdAgility/OpenGuidePlatform --pattern OpenGuidePlatform-GuideSite.zip --pattern release-manifest.json --dir $download
     if($LASTEXITCODE -ne 0){throw 'Release asset download failed.'}
     $assets=$download
@@ -165,6 +225,7 @@ if(-not $resolvedCommit){$resolvedCommit=$manifest.sourceCommit}
 if($resolvedCommit -cnotmatch '^[a-f0-9]{40}$'){throw 'Release source identity is invalid.'}
 if($manifest.schemaVersion -ne 2 -or $manifest.packages.GuideSite.version -cne $manifest.version -or $manifest.product -cne 'OpenGuidePlatform' -or $manifest.version -cne $ExpectedVersion -or $manifest.sourceCommit -cne $resolvedCommit -or $manifest.packages.GuideSite.archive -cne 'OpenGuidePlatform-GuideSite.zip'){throw 'Release manifest does not match the requested platform.'}
 if((Get-FileHash "$assets/OpenGuidePlatform-GuideSite.zip").Hash.ToLowerInvariant() -cne $manifest.packages.GuideSite.sha256){throw 'Release package digest mismatch.'}
+Assert-PreviewPlatformConsent $manifest
 # Check archive paths before extracting or importing any candidate code.
 Expand-VerifiedPlatformArchive "$assets/OpenGuidePlatform-GuideSite.zip" $output
 # Check source identity before running the checksum-verified package validator.
@@ -185,7 +246,7 @@ return $output
 }
 function Restore-GuideSiteRelease {
 [CmdletBinding()]
-param([string]$WorkspaceRoot,[string]$ReleaseTag,[string]$Channel='preview',[switch]$Restore)
+param([string]$WorkspaceRoot,[string]$ReleaseTag,[string]$Channel='stable',[switch]$Restore)
 $ErrorActionPreference='Stop'
 $repository='nkdAgility/OpenGuidePlatform'
 $root=[IO.Path]::GetFullPath($WorkspaceRoot)
@@ -243,6 +304,7 @@ if(-not $Restore){
     if($manifest.sourceCommit -cne $release.targetCommitish){throw 'Release source does not match manifest.'}
 }
 if($manifest.schemaVersion -ne 2 -or $manifest.product -cne 'OpenGuidePlatform' -or $manifest.version -cne $ReleaseTag.Substring(1) -or $manifest.channel -cne $(if($Restore){$previous.release.channel}else{$Channel}) -or $manifest.packages.GuideSite.archive -cne 'OpenGuidePlatform-GuideSite.zip' -or $manifest.packages.GuideSite.sha256 -cnotmatch '^[a-f0-9]{64}$' -or $manifest.sourceCommit -cnotmatch '^[a-f0-9]{40}$'){throw 'Invalid release identity.'}
+Assert-PreviewPlatformConsent $manifest
 $cache=Resolve-InstallPath ('.processing/platform-cache/'+$manifest.packages.GuideSite.sha256)
 [IO.Directory]::CreateDirectory($cache)|Out-Null
 $archivePath=Join-Path $cache 'OpenGuidePlatform-GuideSite.zip'
@@ -336,5 +398,13 @@ if($Product -eq 'Platform' -and (Test-Path "$selected/release-manifest.json") -a
 }
 if($Product -eq 'Platform' -and -not (Test-Path "$selected/system/OpenGuidePlatform.PowerShell.PlatformBuild/OpenGuidePlatform.PowerShell.PlatformBuild.psm1")){throw 'Platform engineering requires the PlatformBuild package and its matching GuideSite dependency. Select a complete platform release or local checkout.'}
 if(-not (Test-Path -LiteralPath "$selected/system/OpenGuidePlatform.PowerShell.GuideSiteBuild/OpenGuidePlatform.PowerShell.GuideSiteBuild.psm1" -PathType Leaf)){throw 'Selected platform does not contain the guide-site Build module.'}
+if(Test-Path -LiteralPath "$selected/release-manifest.json"){
+    $manifest=Get-Content "$selected/release-manifest.json" -Raw|ConvertFrom-Json
+    $null=& "$selected/system/OpenGuidePlatform.PowerShell.GuideSiteAdoption/Confirm-PlatformPackage.ps1" -PackageRoot $selected -Manifest $manifest
+    Assert-PreviewPlatformConsent $manifest
+}elseif(Test-Path -LiteralPath "$selected/platform.json"){
+    $identity=Get-Content "$selected/platform.json" -Raw|ConvertFrom-Json
+    if($identity.version -ne '0.0.0-local' -and ([string]$identity.version).Contains('-')){throw 'Preview platform metadata requires a coordinated release manifest and explicit operator approval.'}
+}
 Write-Host "Platform source: $selection; path: $selected"
 return $selected
